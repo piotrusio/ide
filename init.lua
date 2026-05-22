@@ -300,21 +300,7 @@ require('lazy').setup({
 
   { -- Git wrapper: :Git, :Gdiffsplit, :Gblame, etc.
     'tpope/vim-fugitive',
-    cmd = {
-      'Git',
-      'G',
-      'Gedit',
-      'Gwrite',
-      'Gread',
-      'Gdiffsplit',
-      'Gvdiffsplit',
-      'Gclog',
-      'GcLog',
-      'Gblame',
-      'Gbrowse',
-      'Gpush',
-      'Gpull',
-    },
+    event = 'VeryLazy',
   },
 
   -- NOTE: Plugins can also be configured to run Lua code when they are loaded.
@@ -717,7 +703,13 @@ require('lazy').setup({
       --        For example, to see the options for `lua_ls`, you could go to: https://luals.github.io/wiki/settings/
       local servers = {
         -- clangd = {},
-        gopls = {},
+        gopls = {
+          settings = {
+            gopls = {
+              buildFlags = { '-tags=integration' },
+            },
+          },
+        },
         -- pyright = {},
         -- rust_analyzer = {},
         -- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
@@ -764,19 +756,17 @@ require('lazy').setup({
       })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
+      -- Register per-server config via the new vim.lsp.config() API.
+      -- Required for mason-lspconfig 2.x — its `handlers` field was removed,
+      -- and `automatic_enable` calls vim.lsp.enable() which reads from vim.lsp.config().
+      for server_name, server in pairs(servers) do
+        server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
+        vim.lsp.config(server_name, server)
+      end
+
       require('mason-lspconfig').setup {
-        ensure_installed = {}, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
+        ensure_installed = {}, -- Kickstart populates installs via mason-tool-installer
         automatic_installation = false,
-        handlers = {
-          function(server_name)
-            local server = servers[server_name] or {}
-            -- This handles overriding only values explicitly passed
-            -- by the server configuration above. Useful when disabling
-            -- certain features of an LSP (for example, turning off formatting for ts_ls)
-            server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-            require('lspconfig')[server_name].setup(server)
-          end,
-        },
       }
     end,
   },

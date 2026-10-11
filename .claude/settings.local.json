@@ -6,7 +6,9 @@
       "WebSearch",
       "WebFetch(domain:github.com)",
       "WebFetch(domain:raw.githubusercontent.com)",
-      "WebFetch(domain:api.github.com)"
+      "WebFetch(domain:api.github.com)",
+      "Bash(nvim --version)",
+      "Bash(ls /Users/piotrwysocki/.claude/projects/-Users-piotrwysocki--config-nvim/memory/ 2>/dev/null; echo \"--- MEMORY.md ---\"; cat /Users/piotrwysocki/.claude/projects/-Users-piotrwysocki--config-nvim/memory/MEMORY.md 2>/dev/null || echo \"brak\")"
     ]
   }
 }

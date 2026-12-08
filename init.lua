@@ -711,7 +711,7 @@ require('lazy').setup({
           },
         },
         -- pyright = {},
-        -- rust_analyzer = {},
+        rust_analyzer = {},
         -- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
         --
         -- Some languages (like typescript) have entire language plugins that can be useful:
@@ -750,7 +750,10 @@ require('lazy').setup({
       --
       -- You can add other tools here that you want Mason to install
       -- for you, so that they are available from within Neovim.
-      local ensure_installed = vim.tbl_keys(servers or {})
+      -- rust_analyzer comes from rustup (~/.cargo/bin), so Mason should not install its own copy
+      local ensure_installed = vim.tbl_filter(function(name)
+        return name ~= 'rust_analyzer'
+      end, vim.tbl_keys(servers or {}))
       vim.list_extend(ensure_installed, {
         'stylua', -- Used to format Lua code
       })
@@ -763,6 +766,9 @@ require('lazy').setup({
         server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
         vim.lsp.config(server_name, server)
       end
+
+      -- mason-lspconfig only enables servers installed through Mason, so enable the rustup one here
+      vim.lsp.enable 'rust_analyzer'
 
       require('mason-lspconfig').setup {
         ensure_installed = {}, -- Kickstart populates installs via mason-tool-installer
